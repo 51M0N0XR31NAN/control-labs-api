@@ -11,19 +11,25 @@ const isCreateLoanDTO = (value: unknown): value is ICreateLoanDTO => {
   }
 
   const loan = value as Record<string, unknown>;
-  const allowedFields = new Set([
-    'roomId',
-    'instructorId',
-    'guardaId',
-    'numeroPc'
-  ]);
+  const requiredFields = ['roomId', 'instructorId', 'guardaId', 'numeroPc'];
+
+  const hasAllRequiredFields = requiredFields.every(
+    (field) => Object.prototype.hasOwnProperty.call(loan, field)
+  );
+
+  const hasOnlyAllowedFields = Object.keys(loan).every(
+    (field) => requiredFields.includes(field)
+  );
+
   return (
-    Object.keys(loan).every((key) => allowedFields.has(key)) &&
+    hasAllRequiredFields &&
+    hasOnlyAllowedFields &&
     isUuid(loan.roomId) &&
     isUuid(loan.instructorId) &&
     isUuid(loan.guardaId) &&
     typeof loan.numeroPc === 'number' &&
-    Number.isInteger(loan.numeroPc)
+    Number.isInteger(loan.numeroPc) &&
+    loan.numeroPc > 0
   );
 };
 

@@ -3,11 +3,13 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.InMemoryLoanRepository = void 0;
 class InMemoryLoanRepository {
     loans = new Map();
-    nextId = 1;
+    nextId = 1n;
     async create(input) {
+        const id = this.nextId.toString();
+        this.nextId += 1n;
         const loan = {
             ...input,
-            id: this.nextId++,
+            id,
             estado: 'PENDIENTE_APROBACION',
             createdAt: new Date().toISOString(),
             acceptedAt: null

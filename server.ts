@@ -1,21 +1,61 @@
-import 'dotenv/config'; // Forma recomendada en TS para reemplazar require('dotenv').config()
 import app from './src/app';
-import { Router } from 'express';
+import { prisma } from './src/db/prisma';
+
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
-  console.log(`🚀 Servidor ControlLabs corriendo en http://localhost:${PORT}`);
-});
-// 1. Importar y crear router
+const startServer = async (): Promise<void> => {
+  try {
+    await prisma.$connect();
 
-const router = Router();
+    const server = app.listen(PORT, () => {
+      console.log(
+        `🚀 Servidor ControlLabs corriendo en http://localhost:${PORT}`
+      );
+    });
 
-// 2. Definir endpoints
+    let shuttingDown = false;
 
-router.get('/saludo', (req, res) => {
+    const shutdown = (signal: string): void => {
+      if (shuttingDown) return;
+      shuttingDown = true;
 
-  res.send('Hola SENA ADSO');
+      console.log(`Recibida señal ${signal}; cerrando el servidor...`);
 
-});
+      server.close((serverError) => {
+        void prisma
+          .$disconnect()
+          .then(() => {
+            if (serverError) {
+              console.error('Error al cerrar el servidor HTTP:', serverError);
+              process.exitCode = 1;
+              return;
+            }
 
-export default router;
+            console.log('Servidor HTTP y conexión Prisma cerrados.');
+          })
+          .catch((databaseError: unknown) => {
+            console.error('Error al cerrar Prisma:', databaseError);
+            process.exitCode = 1;
+          });
+      });
+    };
+
+    process.once('SIGINT', () => shutdown('SIGINT'));
+    process.once('SIGTERM', () => shutdown('SIGTERM'));
+  } catch (error) {
+    console.error(
+      'No se pudo conectar a PostgreSQL; el servidor no inició.',
+      error
+    );
+
+    try {
+      await prisma.$disconnect();
+    } catch (disconnectError) {
+      console.error('Error al cerrar Prisma:', disconnectError);
+    }
+
+    process.exitCode = 1;
+  }
+};
+
+void startServer();

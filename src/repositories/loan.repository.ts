@@ -1,6 +1,8 @@
 import { ICreateLoanDTO } from '../dtos/loan.dto';
 
-export type LoanStatus = 'PENDIENTE_APROBACION' | 'APROBADO_Y_FIRMADO';
+export type LoanStatus =
+  | 'PENDIENTE_APROBACION'
+  | 'APROBADO_Y_FIRMADO';
 
 export interface Loan extends ICreateLoanDTO {
   id: string;
