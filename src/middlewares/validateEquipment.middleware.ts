@@ -1,7 +1,38 @@
-import { Request, Response, NextFunction } from 'express';
+import { NextFunction, Request, Response } from 'express';
+import {
+  EquipmentStatus,
+  EquipmentType,
+  ICreateEquipmentDTO,
+  IUpdateEquipmentDTO
+} from '../dtos/equipment.dto';
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
+const isRecord = (
+  value: unknown
+): value is Record<string, unknown> =>
+  typeof value === 'object' &&
+  value !== null &&
+  !Array.isArray(value);
+
+const isUuid = (value: unknown): value is string =>
+  typeof value === 'string' &&
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+    value
+  );
+
+const EQUIPMENT_TYPES: EquipmentType[] = [
+  'COMPUTADOR',
+  'MOUSE',
+  'TECLADO',
+  'CARGADOR',
+  'TELEVISOR',
+  'CONTROL_TV'
+];
+
+const EQUIPMENT_STATUS: EquipmentStatus[] = [
+  'OPERATIVO',
+  'MANTENIMIENTO',
+  'FUERA_DE_SERVICIO'
+];
 
 export const validateCreateEquipmentPayload = (
   req: Request,
@@ -18,14 +49,70 @@ export const validateCreateEquipmentPayload = (
     return;
   }
 
-  if (!Number.isInteger(body.roomId) || (body.roomId as number) <= 0) {
+  if (!isUuid(body.roomId)) {
     res.status(400).json({
       success: false,
-      error: 'roomId es obligatorio y debe ser un entero positivo.'
+      error: 'roomId es obligatorio y debe ser un UUID válido.'
     });
     return;
   }
 
+  if (
+    typeof body.placaSena !== 'string' ||
+    body.placaSena.trim() === ''
+  ) {
+    res.status(400).json({
+      success: false,
+      error: 'placaSena es obligatoria.'
+    });
+    return;
+  }
+
+  if (
+    typeof body.codigoActivo !== 'string' ||
+    body.codigoActivo.trim() === ''
+  ) {
+    res.status(400).json({
+      success: false,
+      error: 'codigoActivo es obligatorio.'
+    });
+    return;
+  }
+
+  if (
+    typeof body.tipo !== 'string' ||
+    !EQUIPMENT_TYPES.includes(body.tipo as EquipmentType)
+  ) {
+    res.status(400).json({
+      success: false,
+      error: 'El tipo de equipo no es válido.'
+    });
+    return;
+  }
+
+  if (
+    body.estado !== undefined &&
+    (typeof body.estado !== 'string' ||
+      !EQUIPMENT_STATUS.includes(body.estado as EquipmentStatus))
+  ) {
+    res.status(400).json({
+      success: false,
+      error: 'El estado técnico no es válido.'
+    });
+    return;
+  }
+
+  const dto: ICreateEquipmentDTO = {
+    roomId: body.roomId.toLowerCase(),
+    placaSena: body.placaSena.trim(),
+    codigoActivo: body.codigoActivo.trim(),
+    tipo: body.tipo as EquipmentType,
+    ...(typeof body.estado === 'string'
+      ? { estado: body.estado as EquipmentStatus }
+      : {})
+  };
+
+  res.locals.createEquipmentDTO = dto;
   next();
 };
 
@@ -39,12 +126,12 @@ export const validateUpdateEquipmentPayload = (
   if (!isRecord(body) || Object.keys(body).length === 0) {
     res.status(400).json({
       success: false,
-      error: 'El cuerpo debe contener al menos un campo para actualizar.'
+      error: 'El cuerpo debe contener al menos un campo.'
     });
     return;
   }
 
-  const allowedFields = ['estadoTecnico', 'roomId'];
+  const allowedFields = ['estado', 'roomId'];
   const invalidFields = Object.keys(body).filter(
     (field) => !allowedFields.includes(field)
   );
@@ -58,23 +145,70 @@ export const validateUpdateEquipmentPayload = (
   }
 
   if (
-    'estadoTecnico' in body &&
-    (typeof body.estadoTecnico !== 'string' || body.estadoTecnico.trim() === '')
+    body.estado !== undefined &&
+    (typeof body.estado !== 'string' ||
+      !EQUIPMENT_STATUS.includes(body.estado as EquipmentStatus))
   ) {
     res.status(400).json({
       success: false,
-      error: 'estadoTecnico debe ser un texto no vacío.'
+      error: 'El estado técnico no es válido.'
     });
     return;
   }
 
   if (
-    'roomId' in body &&
-    (!Number.isInteger(body.roomId) || (body.roomId as number) <= 0)
+    body.roomId !== undefined &&
+    !isUuid(body.roomId)
   ) {
     res.status(400).json({
       success: false,
-      error: 'roomId debe ser un entero positivo.'
+      error: 'roomId debe ser un UUID válido.'
+    });
+    return;
+  }
+
+  const dto: IUpdateEquipmentDTO = {
+    ...(typeof body.estado === 'string'
+      ? { estado: body.estado as EquipmentStatus }
+      : {}),
+    ...(typeof body.roomId === 'string'
+      ? { roomId: body.roomId.toLowerCase() }
+      : {})
+  };
+
+  res.locals.updateEquipmentDTO = dto;
+  next();
+};
+
+export const validateEquipmentIdParameter = (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): void => {
+  if (!isUuid(req.params.id)) {
+    res.status(400).json({
+      success: false,
+      code: 'VALIDATION_ERROR',
+      error: 'El identificador del equipo debe ser un UUID válido.'
+    });
+    return;
+  }
+
+  next();
+};
+
+export const validateEquipmentSearchQuery = (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): void => {
+  const roomId = req.query.roomId;
+
+  if (roomId !== undefined && !isUuid(roomId)) {
+    res.status(400).json({
+      success: false,
+      code: 'VALIDATION_ERROR',
+      error: 'El filtro roomId debe ser un UUID válido.'
     });
     return;
   }

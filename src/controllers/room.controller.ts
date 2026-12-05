@@ -1,28 +1,89 @@
-import { Request, Response } from 'express';
+import { NextFunction, Request, Response } from 'express';
+import { roomService } from '../container';
+import {
+  ICreateRoomDTO,
+  IUpdateRoomDTO
+} from '../dtos/room.dto';
 
 export class RoomController {
-  public static getRooms = (req: Request, res: Response): void => {
-    // TODO: llamar al servicio y responder 200 con el listado de ambientes.
-    res.status(501).json({
-      success: false,
-      message: 'El listado de ambientes todavía no está implementado.'
-    });
+  public static createRoom = async (
+    req: Request<Record<string, string>, unknown, ICreateRoomDTO>,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const room = await roomService.createRoom(
+        res.locals.createRoomDTO as ICreateRoomDTO
+      );
+
+      res.status(201).json({
+        success: true,
+        data: room
+      });
+    } catch (error) {
+      next(error);
+    }
   };
 
-  public static createRoom = (req: Request, res: Response): void => {
-    // TODO: validar req.body (capacidad y ubicación), llamar al servicio y responder 201.
-    res.status(501).json({
-      success: false,
-      message: 'El registro de ambientes todavía no está implementado.'
-    });
+  public static getRooms = async (
+    req: Request<
+      Record<string, string>,
+      unknown,
+      unknown,
+      { nombre?: string }
+    >,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const rooms = await roomService.getRooms({
+        nombre: req.query.nombre
+      });
+
+      res.status(200).json({
+        success: true,
+        data: rooms
+      });
+    } catch (error) {
+      next(error);
+    }
   };
 
-  public static updateRoomPartially = (req: Request, res: Response): void => {
-    const { id } = req.params;
-    // TODO: tomar de req.body solo los campos a cambiar (capacidad o estado operativo).
-    res.status(501).json({
-      success: false,
-      message: `La actualización parcial del ambiente ${id} todavía no está implementada.`
-    });
+  public static getRoomById = async (
+    req: Request<{ id: string }>,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const room =
+        await roomService.getRoomById(req.params.id);
+
+      res.status(200).json({
+        success: true,
+        data: room
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  public static updateRoomPartially = async (
+    req: Request<{ id: string }>,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const room = await roomService.updateRoom(
+        req.params.id,
+        res.locals.updateRoomDTO as IUpdateRoomDTO
+      );
+
+      res.status(200).json({
+        success: true,
+        data: room
+      });
+    } catch (error) {
+      next(error);
+    }
   };
 }

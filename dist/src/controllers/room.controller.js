@@ -1,28 +1,57 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.RoomController = void 0;
+const container_1 = require("../container");
 class RoomController {
-    static getRooms = (req, res) => {
-        // TODO: llamar al servicio y responder 200 con el listado de ambientes.
-        res.status(501).json({
-            success: false,
-            message: 'El listado de ambientes todavía no está implementado.'
-        });
+    static createRoom = async (req, res, next) => {
+        try {
+            const room = await container_1.roomService.createRoom(res.locals.createRoomDTO);
+            res.status(201).json({
+                success: true,
+                data: room
+            });
+        }
+        catch (error) {
+            next(error);
+        }
     };
-    static createRoom = (req, res) => {
-        // TODO: validar req.body (capacidad y ubicación), llamar al servicio y responder 201.
-        res.status(501).json({
-            success: false,
-            message: 'El registro de ambientes todavía no está implementado.'
-        });
+    static getRooms = async (req, res, next) => {
+        try {
+            const rooms = await container_1.roomService.getRooms({
+                nombre: req.query.nombre
+            });
+            res.status(200).json({
+                success: true,
+                data: rooms
+            });
+        }
+        catch (error) {
+            next(error);
+        }
     };
-    static updateRoomPartially = (req, res) => {
-        const { id } = req.params;
-        // TODO: tomar de req.body solo los campos a cambiar (capacidad o estado operativo).
-        res.status(501).json({
-            success: false,
-            message: `La actualización parcial del ambiente ${id} todavía no está implementada.`
-        });
+    static getRoomById = async (req, res, next) => {
+        try {
+            const room = await container_1.roomService.getRoomById(req.params.id);
+            res.status(200).json({
+                success: true,
+                data: room
+            });
+        }
+        catch (error) {
+            next(error);
+        }
+    };
+    static updateRoomPartially = async (req, res, next) => {
+        try {
+            const room = await container_1.roomService.updateRoom(req.params.id, res.locals.updateRoomDTO);
+            res.status(200).json({
+                success: true,
+                data: room
+            });
+        }
+        catch (error) {
+            next(error);
+        }
     };
 }
 exports.RoomController = RoomController;

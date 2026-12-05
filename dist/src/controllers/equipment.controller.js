@@ -1,31 +1,57 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.EquipmentController = void 0;
+const container_1 = require("../container");
 class EquipmentController {
-    static createEquipment = (req, res) => {
-        // TODO: validar req.body (incluye roomId), llamar al servicio y responder 201.
-        res.status(501).json({
-            success: false,
-            message: 'El registro de equipos todavía no está implementado.'
-        });
+    static createEquipment = async (req, res, next) => {
+        try {
+            const equipment = await container_1.equipmentService.createEquipment(res.locals.createEquipmentDTO);
+            res.status(201).json({
+                success: true,
+                data: equipment
+            });
+        }
+        catch (error) {
+            next(error);
+        }
     };
-    static getEquipment = (req, res) => {
-        const { roomId } = req.query;
-        // TODO: si llega roomId, filtrar por ambiente; si no, devolver todos. Responder 200.
-        res.status(501).json({
-            success: false,
-            message: roomId
-                ? `El listado de equipos del ambiente ${roomId} todavía no está implementado.`
-                : 'El listado de equipos todavía no está implementado.'
-        });
+    static getEquipment = async (req, res, next) => {
+        try {
+            const equipment = await container_1.equipmentService.getEquipment({
+                roomId: req.query.roomId
+            });
+            res.status(200).json({
+                success: true,
+                data: equipment
+            });
+        }
+        catch (error) {
+            next(error);
+        }
     };
-    static updateEquipmentPartially = (req, res) => {
-        const { id } = req.params;
-        // TODO: tomar de req.body solo estadoTecnico o roomId y aplicar el cambio parcial.
-        res.status(501).json({
-            success: false,
-            message: `La actualización parcial del equipo ${id} todavía no está implementada.`
-        });
+    static getEquipmentById = async (req, res, next) => {
+        try {
+            const equipment = await container_1.equipmentService.getEquipmentById(req.params.id);
+            res.status(200).json({
+                success: true,
+                data: equipment
+            });
+        }
+        catch (error) {
+            next(error);
+        }
+    };
+    static updateEquipmentPartially = async (req, res, next) => {
+        try {
+            const equipment = await container_1.equipmentService.updateEquipment(req.params.id, res.locals.updateEquipmentDTO);
+            res.status(200).json({
+                success: true,
+                data: equipment
+            });
+        }
+        catch (error) {
+            next(error);
+        }
     };
 }
 exports.EquipmentController = EquipmentController;

@@ -1,9 +1,18 @@
+export type RoomStatus =
+  | 'OPERATIVO'
+  | 'MANTENIMIENTO'
+  | 'INACTIVO';
+
 export interface ICreateRoomDTO {
-  capacidad: number;
-  ubicacion: string;
+  nombre: string;
+  bloque: string;
+  capacidadPcs: number;
+  estado?: RoomStatus;
 }
 
 export interface IUpdateRoomDTO {
-  capacidad?: number;
-  estadoOperativo?: string;
+  nombre?: string;
+  bloque?: string;
+  capacidadPcs?: number;
+  estado?: RoomStatus;
 }

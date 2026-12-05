@@ -1,31 +1,91 @@
-import { Request, Response } from 'express';
+import { NextFunction, Request, Response } from 'express';
+import { equipmentService } from '../container';
+import {
+  ICreateEquipmentDTO,
+  IUpdateEquipmentDTO
+} from '../dtos/equipment.dto';
 
 export class EquipmentController {
-  public static createEquipment = (req: Request, res: Response): void => {
-    // TODO: validar req.body (incluye roomId), llamar al servicio y responder 201.
-    res.status(501).json({
-      success: false,
-      message: 'El registro de equipos todavía no está implementado.'
-    });
+  public static createEquipment = async (
+    req: Request<Record<string, string>, unknown, ICreateEquipmentDTO>,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const equipment =
+        await equipmentService.createEquipment(
+          res.locals.createEquipmentDTO as ICreateEquipmentDTO
+        );
+
+      res.status(201).json({
+        success: true,
+        data: equipment
+      });
+    } catch (error) {
+      next(error);
+    }
   };
 
-  public static getEquipment = (req: Request, res: Response): void => {
-    const { roomId } = req.query;
-    // TODO: si llega roomId, filtrar por ambiente; si no, devolver todos. Responder 200.
-    res.status(501).json({
-      success: false,
-      message: roomId
-        ? `El listado de equipos del ambiente ${roomId} todavía no está implementado.`
-        : 'El listado de equipos todavía no está implementado.'
-    });
+  public static getEquipment = async (
+    req: Request<
+      Record<string, string>,
+      unknown,
+      unknown,
+      { roomId?: string }
+    >,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const equipment = await equipmentService.getEquipment({
+        roomId: req.query.roomId
+      });
+
+      res.status(200).json({
+        success: true,
+        data: equipment
+      });
+    } catch (error) {
+      next(error);
+    }
   };
 
-  public static updateEquipmentPartially = (req: Request, res: Response): void => {
-    const { id } = req.params;
-    // TODO: tomar de req.body solo estadoTecnico o roomId y aplicar el cambio parcial.
-    res.status(501).json({
-      success: false,
-      message: `La actualización parcial del equipo ${id} todavía no está implementada.`
-    });
+  public static getEquipmentById = async (
+    req: Request<{ id: string }>,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const equipment =
+        await equipmentService.getEquipmentById(req.params.id);
+
+      res.status(200).json({
+        success: true,
+        data: equipment
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  public static updateEquipmentPartially = async (
+    req: Request<{ id: string }>,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const equipment =
+        await equipmentService.updateEquipment(
+          req.params.id,
+          res.locals.updateEquipmentDTO as IUpdateEquipmentDTO
+        );
+
+      res.status(200).json({
+        success: true,
+        data: equipment
+      });
+    } catch (error) {
+      next(error);
+    }
   };
 }
