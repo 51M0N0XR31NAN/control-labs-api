@@ -9,6 +9,12 @@ import { EquipmentService } from './services/equipment.service';
 import { PrismaRoomRepository } from './repositories/prisma-room.repository';
 import { RoomService } from './services/room.service';
 
+import { PrismaUserRepository } from './repositories/prisma-user.repository';
+import { UserService } from './services/user.service';
+
+import { PrismaIncidentRepository } from './repositories/prisma-incident.repository';
+import { IncidentService } from './services/incident.service';
+
 const loanRepository =
   new PrismaLoanRepository(prisma);
 
@@ -26,3 +32,15 @@ const roomRepository =
 
 export const roomService =
   new RoomService(roomRepository);
+
+const userRepository =
+  new PrismaUserRepository(prisma);
+
+export const userService =
+  new UserService(userRepository);
+
+const incidentRepository =
+  new PrismaIncidentRepository(prisma);
+
+export const incidentService =
+  new IncidentService(incidentRepository);

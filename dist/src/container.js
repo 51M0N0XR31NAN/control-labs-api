@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.roomService = exports.equipmentService = exports.loanService = void 0;
+exports.incidentService = exports.userService = exports.roomService = exports.equipmentService = exports.loanService = void 0;
 const prisma_1 = require("./db/prisma");
 const prisma_loan_repository_1 = require("./repositories/prisma-loan.repository");
 const loan_service_1 = require("./services/loan.service");
@@ -8,9 +8,17 @@ const prisma_equipment_repository_1 = require("./repositories/prisma-equipment.r
 const equipment_service_1 = require("./services/equipment.service");
 const prisma_room_repository_1 = require("./repositories/prisma-room.repository");
 const room_service_1 = require("./services/room.service");
+const prisma_user_repository_1 = require("./repositories/prisma-user.repository");
+const user_service_1 = require("./services/user.service");
+const prisma_incident_repository_1 = require("./repositories/prisma-incident.repository");
+const incident_service_1 = require("./services/incident.service");
 const loanRepository = new prisma_loan_repository_1.PrismaLoanRepository(prisma_1.prisma);
 exports.loanService = new loan_service_1.LoanService(loanRepository);
 const equipmentRepository = new prisma_equipment_repository_1.PrismaEquipmentRepository(prisma_1.prisma);
 exports.equipmentService = new equipment_service_1.EquipmentService(equipmentRepository);
 const roomRepository = new prisma_room_repository_1.PrismaRoomRepository(prisma_1.prisma);
 exports.roomService = new room_service_1.RoomService(roomRepository);
+const userRepository = new prisma_user_repository_1.PrismaUserRepository(prisma_1.prisma);
+exports.userService = new user_service_1.UserService(userRepository);
+const incidentRepository = new prisma_incident_repository_1.PrismaIncidentRepository(prisma_1.prisma);
+exports.incidentService = new incident_service_1.IncidentService(incidentRepository);

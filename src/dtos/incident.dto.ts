@@ -1,10 +1,20 @@
 export interface ICreateIncidentDTO {
-  /** Associate the incident with exactly one equipment or room. */
-  equipmentId?: number;
-  roomId?: number;
+  equipmentId: string;
+  reportedBy: string;
+  descripcion: string;
+  prioridad: 'BAJA' | 'MEDIA' | 'ALTA';
+  estado?: 'PENDIENTE' | 'EN_PROCESO' | 'RESUELTO';
 }
 
 export interface IUpdateIncidentDTO {
-  /** New incident state; allowed state values should be defined by the business rules. */
-  estado: string;
+  descripcion?: string;
+  prioridad?: 'BAJA' | 'MEDIA' | 'ALTA';
+  estado?: 'PENDIENTE' | 'EN_PROCESO' | 'RESUELTO';
+}
+
+export interface IncidentFilters {
+  equipmentId?: string;
+  reportedBy?: string;
+  estado?: 'PENDIENTE' | 'EN_PROCESO' | 'RESUELTO';
+  prioridad?: 'BAJA' | 'MEDIA' | 'ALTA';
 }

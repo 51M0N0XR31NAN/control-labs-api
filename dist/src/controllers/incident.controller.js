@@ -1,28 +1,60 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.IncidentController = void 0;
+const container_1 = require("../container");
 class IncidentController {
-    static createIncident = (req, res) => {
-        // TODO: validar req.body (equipmentId o roomId), llamar al servicio y responder 201.
-        res.status(501).json({
-            success: false,
-            message: 'El registro de novedades todavía no está implementado.'
-        });
+    static createIncident = async (req, res, next) => {
+        try {
+            const incident = await container_1.incidentService.createIncident(res.locals.createIncidentDTO);
+            res.status(201).json({
+                success: true,
+                data: incident
+            });
+        }
+        catch (error) {
+            next(error);
+        }
     };
-    static getIncidents = (req, res) => {
-        // TODO: llamar al servicio y responder 200 con el historial completo de novedades.
-        res.status(501).json({
-            success: false,
-            message: 'La consulta del historial de novedades todavía no está implementada.'
-        });
+    static getIncidents = async (req, res, next) => {
+        try {
+            const incidents = await container_1.incidentService.getIncidents({
+                equipmentId: req.query.equipmentId,
+                reportedBy: req.query.reportedBy,
+                prioridad: req.query.prioridad,
+                estado: req.query.estado
+            });
+            res.status(200).json({
+                success: true,
+                data: incidents
+            });
+        }
+        catch (error) {
+            next(error);
+        }
     };
-    static updateIncidentPartially = (req, res) => {
-        const { id } = req.params;
-        // TODO: tomar de req.body el nuevo estado y aplicar el cambio parcial.
-        res.status(501).json({
-            success: false,
-            message: `La actualización parcial de la novedad ${id} todavía no está implementada.`
-        });
+    static getIncidentById = async (req, res, next) => {
+        try {
+            const incident = await container_1.incidentService.getIncidentById(req.params.id);
+            res.status(200).json({
+                success: true,
+                data: incident
+            });
+        }
+        catch (error) {
+            next(error);
+        }
+    };
+    static updateIncidentPartially = async (req, res, next) => {
+        try {
+            const incident = await container_1.incidentService.updateIncident(req.params.id, res.locals.updateIncidentDTO);
+            res.status(200).json({
+                success: true,
+                data: incident
+            });
+        }
+        catch (error) {
+            next(error);
+        }
     };
 }
 exports.IncidentController = IncidentController;

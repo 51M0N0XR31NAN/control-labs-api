@@ -1,5 +1,18 @@
+export type UserRole =
+  | 'INSTRUCTOR'
+  | 'GUARDA'
+  | 'ADMIN';
+
+export interface ICreateUserDTO {
+  email: string;
+  nombre: string;
+  rol: UserRole;
+  activo?: boolean;
+}
+
 export interface IUpdateUserDTO {
-  rol?: string;
-  estado?: string;
-  contraseña?: string;
+  email?: string;
+  nombre?: string;
+  rol?: UserRole;
+  activo?: boolean;
 }

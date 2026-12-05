@@ -1,46 +1,95 @@
-import { Request, Response } from 'express';
+import { NextFunction, Request, Response } from 'express';
+import { userService } from '../container';
+import {
+  ICreateUserDTO,
+  IUpdateUserDTO
+} from '../dtos/user.dto';
 
 export class UserController {
-  public static getUsers = (req: Request, res: Response): void => {
-    // TODO: llamar al servicio y responder 200 con el listado de usuarios activos.
-    res.status(501).json({
-      success: false,
-      message: 'El listado de usuarios todavía no está implementado.'
-    });
+  public static createUser = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const user = await userService.createUser(
+        res.locals.createUserDTO as ICreateUserDTO
+      );
+
+      res.status(201).json({
+        success: true,
+        data: user
+      });
+    } catch (error) {
+      next(error);
+    }
   };
 
-  public static createUser = (req: Request, res: Response): void => {
-    // TODO: validar req.body, llamar al servicio y responder 201 con el usuario creado.
-    res.status(501).json({
-      success: false,
-      message: 'El registro de usuarios todavía no está implementado.'
-    });
+  public static getUsers = async (
+    req: Request<
+      Record<string, string>,
+      unknown,
+      unknown,
+      { rol?: string; activo?: string }
+    >,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const activo =
+        req.query.activo === undefined
+          ? undefined
+          : req.query.activo === 'true';
+
+      const users = await userService.getUsers({
+        rol: req.query.rol,
+        activo
+      });
+
+      res.status(200).json({
+        success: true,
+        data: users
+      });
+    } catch (error) {
+      next(error);
+    }
   };
 
-  public static getUserById = (req: Request, res: Response): void => {
-    const { id } = req.params;
-    // TODO: pasar id al servicio y responder con el usuario encontrado (404 si no existe).
-    res.status(501).json({
-      success: false,
-      message: `La consulta del usuario ${id} todavía no está implementada.`
-    });
+  public static getUserById = async (
+    req: Request<{ id: string }>,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const user =
+        await userService.getUserById(req.params.id);
+
+      res.status(200).json({
+        success: true,
+        data: user
+      });
+    } catch (error) {
+      next(error);
+    }
   };
 
-  public static updateUserPartially = (req: Request, res: Response): void => {
-    const { id } = req.params;
-    // TODO: tomar de req.body solo rol, estado o contraseña y aplicar el cambio parcial.
-    res.status(501).json({
-      success: false,
-      message: `La actualización parcial del usuario ${id} todavía no está implementada.`
-    });
-  };
+  public static updateUserPartially = async (
+    req: Request<{ id: string }>,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const user = await userService.updateUser(
+        req.params.id,
+        res.locals.updateUserDTO as IUpdateUserDTO
+      );
 
-  public static deleteUser = (req: Request, res: Response): void => {
-    const { id } = req.params;
-    // TODO: marcar el usuario como eliminado (borrado lógico) y responder 204.
-    res.status(501).json({
-      success: false,
-      message: `La eliminación del usuario ${id} todavía no está implementada.`
-    });
+      res.status(200).json({
+        success: true,
+        data: user
+      });
+    } catch (error) {
+      next(error);
+    }
   };
 }
