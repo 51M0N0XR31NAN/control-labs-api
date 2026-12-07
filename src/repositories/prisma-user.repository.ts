@@ -14,7 +14,8 @@ import { DomainError } from '../errors/domain.error';
 import {
   User,
   UserFilters,
-  UserRepository
+  UserRepository,
+  UserWithPasswordHash
 } from './user.repository';
 
 export class PrismaUserRepository implements UserRepository {
@@ -80,6 +81,36 @@ export class PrismaUserRepository implements UserRepository {
     });
 
     return user ? this.toDomain(user) : null;
+  }
+  public async findCredentialByEmail(
+    email: string
+  ): Promise<UserWithPasswordHash | null> {
+    const user = await this.database.user.findUnique({
+      where: { email },
+      select: {
+        id: true,
+        email: true,
+        nombre: true,
+        rol: true,
+        activo: true,
+        passwordHash: true,
+        createdAt: true
+      }
+    });
+
+    if (!user) {
+      return null;
+    }
+
+    return {
+      id: user.id,
+      email: user.email,
+      nombre: user.nombre,
+      rol: user.rol,
+      activo: user.activo,
+      passwordHash: user.passwordHash,
+      createdAt: user.createdAt
+    };
   }
 
   public async update(

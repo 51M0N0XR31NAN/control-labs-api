@@ -4,7 +4,10 @@ import { DomainError } from '../errors/domain.error';
 const domainErrorStatus: Record<DomainError['code'], number> = {
   VALIDATION_ERROR: 400,
   NOT_FOUND: 404,
+  UNAUTHORIZED: 401,
+  FORBIDDEN: 403,
   CONFLICT: 409
+  
 };
 
 export const globalErrorHandler = (

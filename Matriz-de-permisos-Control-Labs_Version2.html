@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Matriz de permisos – Control Labs</title>
+  <style>
+    body { font-family: Calibri, Arial, sans-serif; }
+    h1 { color: #1f4e78; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 24px;
+    }
+    th, td {
+      border: 1px solid #808080;
+      padding: 8px;
+      text-align: left;
+    }
+    th {
+      background: #1f4e78;
+      color: white;
+      text-align: center;
+    }
+    td:nth-child(n+3) { text-align: center; }
+  </style>
+</head>
+<body>
+  <h1>Matriz de permisos – Control Labs API</h1>
+  <table>
+    <tr>
+      <th>Módulo</th>
+      <th>Acción</th>
+      <th>INSTRUCTOR</th>
+      <th>GUARDA</th>
+      <th>ADMIN</th>
+    </tr>
+    <tr><td>Usuarios</td><td>Leer usuarios</td><td>Restringido</td><td>Permitido</td><td>Permitido</td></tr>
+    <tr><td>Usuarios</td><td>Crear usuario</td><td>Denegado</td><td>Denegado</td><td>Permitido</td></tr>
+    <tr><td>Usuarios</td><td>Modificar usuario</td><td>Denegado</td><td>Denegado</td><td>Permitido</td></tr>
+    <tr><td>Usuarios</td><td>Desactivar usuario</td><td>Denegado</td><td>Denegado</td><td>Permitido</td></tr>
+    <tr><td>Salas</td><td>Leer salas</td><td>Permitido</td><td>Permitido</td><td>Permitido</td></tr>
+    <tr><td>Salas</td><td>Crear sala</td><td>Denegado</td><td>Permitido</td><td>Permitido</td></tr>
+    <tr><td>Salas</td><td>Modificar sala</td><td>Denegado</td><td>Permitido</td><td>Permitido</td></tr>
+    <tr><td>Salas</td><td>Eliminar sala</td><td>Denegado</td><td>Denegado</td><td>Permitido</td></tr>
+    <tr><td>Equipos</td><td>Leer equipos</td><td>Permitido</td><td>Permitido</td><td>Permitido</td></tr>
+    <tr><td>Equipos</td><td>Crear equipo</td><td>Denegado</td><td>Permitido</td><td>Permitido</td></tr>
+    <tr><td>Equipos</td><td>Modificar equipo</td><td>Denegado</td><td>Permitido</td><td>Permitido</td></tr>
+    <tr><td>Préstamos</td><td>Crear préstamo</td><td>Permitido</td><td>Permitido</td><td>Permitido</td></tr>
+    <tr><td>Préstamos</td><td>Ver préstamos propios</td><td>Permitido</td><td>Denegado</td><td>Denegado</td></tr>
+    <tr><td>Préstamos</td><td>Ver todos los préstamos</td><td>Denegado</td><td>Permitido</td><td>Permitido</td></tr>
+    <tr><td>Préstamos</td><td>Aprobar préstamo</td><td>Denegado</td><td>Permitido</td><td>Permitido</td></tr>
+    <tr><td>Préstamos</td><td>Rechazar préstamo</td><td>Denegado</td><td>Permitido</td><td>Permitido</td></tr>
+    <tr><td>Incidentes</td><td>Reportar incidente</td><td>Permitido</td><td>Permitido</td><td>Permitido</td></tr>
+    <tr><td>Incidentes</td><td>Ver incidentes propios</td><td>Permitido</td><td>Denegado</td><td>Denegado</td></tr>
+    <tr><td>Incidentes</td><td>Ver todos los incidentes</td><td>Denegado</td><td>Permitido</td><td>Permitido</td></tr>
+    <tr><td>Incidentes</td><td>Cambiar prioridad</td><td>Denegado</td><td>Permitido</td><td>Permitido</td></tr>
+    <tr><td>Incidentes</td><td>Cambiar estado</td><td>Denegado</td><td>Permitido</td><td>Permitido</td></tr>
+    <tr><td>Dashboard</td><td>Dashboard propio</td><td>Permitido</td><td>Denegado</td><td>Permitido</td></tr>
+    <tr><td>Dashboard</td><td>Dashboard operativo</td><td>Denegado</td><td>Permitido</td><td>Permitido</td></tr>
+    <tr><td>Dashboard</td><td>Dashboard completo</td><td>Denegado</td><td>Denegado</td><td>Permitido</td></tr>
+  </table>
+  <p><strong>Nota:</strong> “Restringido” significa que el usuario solo puede ver o modificar sus propios registros.</p>
+</body>
+</html>

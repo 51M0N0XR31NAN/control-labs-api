@@ -17,15 +17,19 @@ export interface UserFilters {
   activo?: boolean;
 }
 
+export interface UserWithPasswordHash extends User {
+  passwordHash: string | null;
+}
+
 export interface UserRepository {
   create(input: ICreateUserDTO): Promise<User>;
   findAll(filters?: UserFilters): Promise<User[]>;
   findById(id: string): Promise<User | null>;
   findByEmail(email: string): Promise<User | null>;
-  update(
-    id: string,
-    input: IUpdateUserDTO
-  ): Promise<User | null>;
+  findCredentialByEmail(
+    email: string
+  ): Promise<UserWithPasswordHash | null>;
+  update(id: string, input: IUpdateUserDTO): Promise<User | null>;
   countActiveLoans(userId: string): Promise<number>;
   countActiveIncidents(userId: string): Promise<number>;
 }

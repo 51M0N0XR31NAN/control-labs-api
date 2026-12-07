@@ -24,6 +24,8 @@ CREATE TABLE users (
 
   activo BOOLEAN NOT NULL DEFAULT TRUE,
 
+  password_hash TEXT,
+
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 
 );

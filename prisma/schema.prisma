@@ -4,7 +4,6 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
 model User {
@@ -17,6 +16,7 @@ model User {
   instructorLoans Loan[]     @relation("LoanInstructor")
   guardLoans      Loan[]     @relation("LoanGuard")
   incidents       Incident[] @relation("IncidentReporter")
+  passwordHash String? @map("password_hash") @db.Text
 
   @@map("users")
 }

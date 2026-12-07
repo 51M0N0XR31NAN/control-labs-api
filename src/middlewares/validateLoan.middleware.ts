@@ -1,37 +1,38 @@
 import { Request, Response, NextFunction } from 'express';
-import { ICreateLoanDTO } from '../dtos/loan.dto';
+import { ICreateLoanRequestDTO } from '../dtos/loan.dto';
+
+
 
 const isUuid = (value: unknown): value is string =>
   typeof value === 'string' &&
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
 
-const isCreateLoanDTO = (value: unknown): value is ICreateLoanDTO => {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-    return false;
-  }
+const isCreateLoanDTO = (value: unknown): value is ICreateLoanRequestDTO => {
+  if (
+      typeof value !== 'object' ||
+      value === null ||
+      Array.isArray(value)
+    ) {
+      return false;
+    }
 
-  const loan = value as Record<string, unknown>;
-  const requiredFields = ['roomId', 'instructorId', 'guardaId', 'numeroPc'];
+    const loan = value as Record<string, unknown>;
 
-  const hasAllRequiredFields = requiredFields.every(
-    (field) => Object.prototype.hasOwnProperty.call(loan, field)
-  );
+    const allowedFields = new Set([
+      'roomId',
+      'instructorId',
+      'numeroPc'
+    ]);
 
-  const hasOnlyAllowedFields = Object.keys(loan).every(
-    (field) => requiredFields.includes(field)
-  );
-
-  return (
-    hasAllRequiredFields &&
-    hasOnlyAllowedFields &&
-    isUuid(loan.roomId) &&
-    isUuid(loan.instructorId) &&
-    isUuid(loan.guardaId) &&
-    typeof loan.numeroPc === 'number' &&
-    Number.isInteger(loan.numeroPc) &&
-    loan.numeroPc > 0
-  );
-};
+    return (
+      Object.keys(loan).every((key) => allowedFields.has(key)) &&
+      isUuid(loan.roomId) &&
+      isUuid(loan.instructorId) &&
+      typeof loan.numeroPc === 'number' &&
+      Number.isInteger(loan.numeroPc) &&
+      loan.numeroPc > 0
+    );
+  };
 
 export const validateLoanPayload = (
   req: Request,
